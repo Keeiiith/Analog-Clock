@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analog Clock</title>
+  <style>
+    /* Set black background and center the canvas on the screen */
+    body {
+      background-color: #000;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    /* Style the canvas to look like a round clock with inner drop shadow */
+    #canvas {
+      display: block;
+      background-color: #000;
+      box-shadow: inset 0 0 25px #fff;
+      height: 90vw;
+      width: 90vw;
+      border-radius: 50%;
+    }
+
+    /* Make sure on large screens it's not too huge */
+    @media only screen and (min-width: 1000px) {
+      #canvas {
+        height: 550px;
+        width: 550px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas element where the clock will be drawn -->
+  <canvas id="canvas" width="500" height="500"></canvas>
+
+  <script>
+    // Get canvas element and set up drawing context
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+
+    // Get radius and move origin to center
+    let radius = canvas.height / 2;
+    context.translate(radius, radius);
+    radius *= 0.9; 
+
+    // Call drawClock every second
+    setInterval(drawClock, 1000);
+
+    // Main function that draws the whole clock
+    function drawClock() {
+      drawFace(context, radius);     // Draw the clock background
+      drawTicks(context, radius);    // Draw hour and second tick marks
+      drawNumbers(context, radius);  // Draw clock numbers (1–12)
+      drawTime(context, radius);     // Draw clock hands
+    }
+
+    // Draw the clock's circular face
+    function drawFace(ctx, radius) {
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, 2 * Math.PI); // Big outer circle
+      ctx.fillStyle = "#000";
+      ctx.fill();
+
+      ctx.strokeStyle = "#fff"; // White border
+      ctx.lineWidth = radius * 0.02;
+      ctx.stroke();
+
+      // Draw small white circle in center
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.025, 0, 2 * Math.PI);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+    }
+
+    // Draw hour and second tick marks
+    function drawTicks(ctx, radius) {
+      ctx.strokeStyle = "#fff";
+
+      // Draw hour lines (12 total)
+      ctx.lineWidth = radius * 0.008;
+      for (let i = 0; i < 12; i++) {
+        let angle = (i * Math.PI) / 6; // 360 degrees / 12 = 30 degrees
+        let inner = radius * 0.88;
+        let outer = radius * 0.95;
+        ctx.beginPath();
+        ctx.moveTo(inner * Math.cos(angle), inner * Math.sin(angle));
+        ctx.lineTo(outer * Math.cos(angle), outer * Math.sin(angle));
+        ctx.stroke();
+      }
+
+      // Draw second lines (60 total, excluding hour lines)
+      ctx.lineWidth = radius * 0.004;
+      for (let i = 0; i < 60; i++) {
+        if (i % 5 !== 0) { // Skip hour positions
+          let angle = (i * Math.PI) / 30;
+          let inner = radius * 0.91;
+          let outer = radius * 0.95;
+          ctx.beginPath();
+          ctx.moveTo(inner * Math.cos(angle), inner * Math.sin(angle));
+          ctx.lineTo(outer * Math.cos(angle), outer * Math.sin(angle));
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw the numbers 1 through 12 on the clock face
+    function drawNumbers(ctx, radius) {
+      let ang, num;
+      ctx.font = radius * 0.13 + "px Arial"; 
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff"; 
+
+      for (num = 1; num <= 12; num++) {
+        ang = num * Math.PI / 6; // Convert number to angle
+        ctx.rotate(ang);
+        ctx.translate(0, -radius * 0.75); 
+        ctx.rotate(-ang);
+        ctx.fillText(num.toString(), 0, 0); 
+        ctx.rotate(ang);
+        ctx.translate(0, radius * 0.75); 
+        ctx.rotate(-ang);
+      }
+    }
+
+    // Draw the hour, minute, and second hands
+    function drawTime(ctx, radius) {
+      const now = new Date(); 
+      let hour = now.getHours();
+      let minute = now.getMinutes();
+      let second = now.getSeconds();
+
+      // Calculate angle for hour hand
+      hour = hour % 12;
+      hour = (hour * Math.PI / 6) +
+             (minute * Math.PI / (6 * 60)) +
+             (second * Math.PI / (6 * 60 * 60));
+      drawHand(ctx, hour, radius * 0.5, radius * 0.01, "#fff");
+
+      // Calculate angle for minute hand
+      minute = (minute * Math.PI / 30) +
+               (second * Math.PI / (30 * 60));
+      drawHand(ctx, minute, radius * 0.75, radius * 0.008, "#fff");
+
+      // Calculate angle for second hand
+      second = (second * Math.PI / 30);
+      drawHand(ctx, second, radius * 0.85, radius * 0.005, "#f00");
+    }
+
+    // Draw a single hand based on angle, length, and color
+    function drawHand(ctx, pos, length, width, color) {
+      ctx.beginPath();
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = color;
+      ctx.moveTo(0, 0);          // Start from center
+      ctx.rotate(pos);           // Rotate to proper angle
+      ctx.lineTo(0, -length);    // Draw to end point
+      ctx.stroke();              // Draw the line
+      ctx.rotate(-pos);          // Rotate back
+    }
+  </script>
+</body>
+</html>
